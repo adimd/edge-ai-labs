@@ -1,0 +1,24 @@
+# Outputs each lab writes next to its script
+labs/*/results/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Arduino build output
+labs/*/*/build/
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+*.swp
+.idea/

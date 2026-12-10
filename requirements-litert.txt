@@ -1,0 +1,4 @@
+# Only for Lab 16 (LiteRT conversion). Large download; Google Colab already has TensorFlow.
+#   pip install -r requirements-litert.txt
+tensorflow>=2.15
+ai-edge-litert

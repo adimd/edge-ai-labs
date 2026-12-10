@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    name: Labs run (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Unit tests, every lab in fast mode, and the board's C code checked against Python
+        run: pytest -q
+
+  litert:
+    name: Lab 16 (LiteRT)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: pip install -r requirements.txt -r requirements-litert.txt
+      - name: Run Lab 16
+        run: pytest -q tests/test_labs.py -k lab16
+
+  sketches:
+    name: ESP32-S3 sketches compile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/compile-sketches@v1
+        with:
+          fqbn: esp32:esp32:esp32s3:CDCOnBoot=cdc,PSRAM=opi
+          platforms: |
+            - name: esp32:esp32
+              source-url: https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          sketch-paths: |
+            - labs/lab02_meet_the_board/meet_the_board
+            - labs/lab05_streaming/stream_receiver
+            - labs/lab06_mfcc/mfcc_on_board
+            - labs/lab17_profiling/bench_placement
+            - labs/lab18_on_device_learning/centroid_learner
+          enable-warnings-report: true
